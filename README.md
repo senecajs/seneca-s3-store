@@ -79,6 +79,9 @@ npm test
 npm run services:down
 ```
 
+The tests run on the Node.js test runner (`node:test`) with
+`node:assert/strict`; `.nvmrc` selects Node.js 24. Run the tests whose
+names match a pattern with `TEST_PATTERN='jsonl' npm run test-some`.
 See [Run the tests locally](docs/how-to/run-the-tests-locally.md). CI
 workflow changes are in [.patches](.patches/README.md); apply them with
 `git am .patches/*.patch`.
