@@ -24,12 +24,19 @@
 * The peer dependency `seneca-promisify` is removed. Seneca 4 has
   promises built in and deprecates the promisify plugin (D4). Do not
   load it.
-* Tests: `npm test` runs the lab suite again (it was a placeholder)
+* Tests: `npm test` runs the test suite again (it was a placeholder)
   against an S3 compatible server (Adobe S3Mock) started by
   `docker-compose.yml` (`npm run services:up` / `services:down`),
   configured with `SENECA_TEST_S3_*` env variables. s3rver, coveralls
   and lab-transform-typescript removed. The tests use
   `@seneca/store-test` 7 and run on Seneca 4.0.0.
 * CI workflow update delivered in `.patches/`.
+* Tests run on the Node.js test runner (`node:test`) with
+  `node:assert/strict`. `@hapi/lab` and `@hapi/code` are removed from
+  the development dependencies. The 17 tests are the same and run in the
+  same order: the tests at the top level of the file, then the shared
+  store tests. `npm test` prints a coverage report of `src/` and has no
+  threshold, as before. The repository has an `.nvmrc` that selects
+  Node.js 24.
 * Documentation reorganized into `docs/` (tutorials, how-to, reference,
   explanation).

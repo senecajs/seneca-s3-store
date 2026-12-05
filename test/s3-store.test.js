@@ -6,10 +6,10 @@ const LOCAL = 'true' !== process.env.SENECA_TEST_LIVE_S3_STORE
 const Seneca = require('seneca')
 const Shared = require('@seneca/store-test')
 
-const Lab = require('@hapi/lab')
-const Code = require('@hapi/code')
-const lab = (exports.lab = Lab.script())
-const expect = Code.expect
+const NodeTest = require('node:test')
+const assert = require('node:assert/strict')
+
+const { test, before } = NodeTest
 
 const deep = Seneca.util.deep
 
@@ -26,7 +26,7 @@ const test_opts = {
   },
 }
 
-lab.before(async function () {
+before(async function () {
   test_opts.options = await makeOptions()
 
   test_opts.seneca = Seneca({ legacy: false })
@@ -34,7 +34,7 @@ lab.before(async function () {
     .use('@seneca/entity', { mem_store: false })
 })
 
-lab.test('happy', async function () {
+test('happy', async function () {
   let s0 = Seneca({ legacy: false })
     .test()
     .use('@seneca/entity', { mem_store: false })
@@ -45,9 +45,6 @@ lab.test('happy', async function () {
   await s0.ready()
   // console.log(s0.version)
 })
-
-Shared.test.init(lab, test_opts)
-Shared.test.keyvalue(lab, test_opts)
 
 const local_opts = {
   name: 's3-store',
@@ -61,16 +58,13 @@ const local_opts = {
   },
 }
 
-lab.before(async function () {
+before(async function () {
   local_opts.seneca = Seneca({ legacy: false })
     .test()
     .use('@seneca/entity', { mem_store: false })
 })
 
-Shared.test.init(lab, local_opts)
-Shared.test.keyvalue(lab, local_opts)
-
-lab.test('jsonl-s3', async function () {
+test('jsonl-s3', async function () {
   let options = Seneca.util.deep(test_opts.options, {
     ent: {
       '-/optent/color': { jsonl: 'parts' },
@@ -86,12 +80,12 @@ lab.test('jsonl-s3', async function () {
     parts: [{ val: 50 }, { val: 100 }, { val: 150 }],
   })
 
-  expect(color0).includes({
+  contains(color0, {
     parts: [{ val: 50 }, { val: 100 }, { val: 150 }],
   })
 
   let color0r = await s0.entity('optent/color').load$(color0.id)
-  expect(color0r).includes({
+  contains(color0r, {
     id: color0.id,
     parts: [{ val: 50 }, { val: 100 }, { val: 150 }],
   })
@@ -101,7 +95,7 @@ lab.test('jsonl-s3', async function () {
     parts: [{ val: 50 }, { val: 100 }, { val: 150 }],
   })
 
-  expect(color1).includes({
+  contains(color1, {
     parts: [{ val: 50 }, { val: 100 }, { val: 150 }],
   })
 
@@ -109,13 +103,13 @@ lab.test('jsonl-s3', async function () {
     id: color1.id,
     jsonl$: 'parts',
   })
-  expect(color1r).includes({
+  contains(color1r, {
     id: color1.id,
     parts: [{ val: 50 }, { val: 100 }, { val: 150 }],
   })
 })
 
-lab.test('jsonl-s3-customid', async function () {
+test('jsonl-s3-customid', async function () {
   const s0 = makeSeneca(
     deep(test_opts.options, {
       folder: '',
@@ -129,15 +123,15 @@ lab.test('jsonl-s3-customid', async function () {
     id$: 'color2',
     parts: [{ val: 40 }, { val: 80 }, { val: 120 }],
   })
-  expect(color2.id).equal('color2')
+  assert.equal(color2.id, 'color2')
   let color2r = await s0.entity('optent/color').load$(color2.id)
-  expect(color2r).includes({
+  contains(color2r, {
     id: color2.id,
     parts: [{ val: 40 }, { val: 80 }, { val: 120 }],
   })
 })
 
-lab.test('jsonl-local-basic', async function () {
+test('jsonl-local-basic', async function () {
   let options = Seneca.util.deep(test_opts.options, {
     ent: {
       '-/optent/color': { jsonl: 'parts' },
@@ -158,12 +152,12 @@ lab.test('jsonl-local-basic', async function () {
     parts: [{ val: 50 }, { val: 100 }, { val: 150 }],
   })
 
-  expect(color0).includes({
+  contains(color0, {
     parts: [{ val: 50 }, { val: 100 }, { val: 150 }],
   })
 
   let color0r = await s0.entity('optent/color').load$(color0.id)
-  expect(color0r).includes({
+  contains(color0r, {
     id: color0.id,
     parts: [{ val: 50 }, { val: 100 }, { val: 150 }],
   })
@@ -173,7 +167,7 @@ lab.test('jsonl-local-basic', async function () {
     parts: [{ val: 50 }, { val: 100 }, { val: 150 }],
   })
 
-  expect(color1).includes({
+  contains(color1, {
     parts: [{ val: 50 }, { val: 100 }, { val: 150 }],
   })
 
@@ -181,13 +175,13 @@ lab.test('jsonl-local-basic', async function () {
     id: color1.id,
     jsonl$: 'parts',
   })
-  expect(color1r).includes({
+  contains(color1r, {
     id: color1.id,
     parts: [{ val: 50 }, { val: 100 }, { val: 150 }],
   })
 })
 
-lab.test('bin-s3-basic', async function () {
+test('bin-s3-basic', async function () {
   let options = Seneca.util.deep(test_opts.options, {
     ent: {
       '-/optent/planet': { bin: 'map' },
@@ -203,12 +197,12 @@ lab.test('bin-s3-basic', async function () {
     map: Buffer.from([1, 2, 3]),
   })
 
-  expect(planet0).includes({
+  contains(planet0, {
     map: Buffer.from([1, 2, 3]),
   })
 
   let planet0r = await s0.entity('optent/planet').load$(planet0.id)
-  expect(planet0r).includes({
+  contains(planet0r, {
     id: planet0.id,
     map: Buffer.from([1, 2, 3]),
   })
@@ -217,19 +211,23 @@ lab.test('bin-s3-basic', async function () {
     .entity('optent/planet')
     .load$({ id: planet0r.id, exists$: true })
   //console.log('exists0',exists0)
-  expect(exists0).equal({ entity$: '-/optent/planet', id: planet0r.id })
+  // exists0 is an Entity: compare its own properties, as @hapi/code did.
+  assert.deepEqual(
+    { ...exists0 },
+    { entity$: '-/optent/planet', id: planet0r.id },
+  )
 
   let exists0n = await s0
     .entity('optent/planet')
     .load$({ id: planet0r.id + '-NOT', exists$: true })
-  expect(exists0n).equal(null)
+  assert.equal(exists0n, null)
 
   let planet1 = await s0.entity('directive/planet').save$({
     directive$: { bin$: 'map' },
     map: Buffer.from([1, 2, 3]),
   })
 
-  expect(planet1).includes({
+  contains(planet1, {
     map: Buffer.from([1, 2, 3]),
   })
 
@@ -237,13 +235,13 @@ lab.test('bin-s3-basic', async function () {
     id: planet1.id,
     bin$: 'map',
   })
-  expect(planet1r).includes({
+  contains(planet1r, {
     id: planet1.id,
     map: Buffer.from([1, 2, 3]),
   })
 })
 
-lab.test('bin-local-basic', async function () {
+test('bin-local-basic', async function () {
   let options = Seneca.util.deep(test_opts.options, {
     ent: {
       '-/optent/planet': { bin: 'map' },
@@ -264,12 +262,12 @@ lab.test('bin-local-basic', async function () {
     map: Buffer.from([1, 2, 3]),
   })
 
-  expect(planet0).includes({
+  contains(planet0, {
     map: Buffer.from([1, 2, 3]),
   })
 
   let planet0r = await s0.entity('optent/planet').load$(planet0.id)
-  expect(planet0r).includes({
+  contains(planet0r, {
     id: planet0.id,
     map: Buffer.from([1, 2, 3]),
   })
@@ -278,19 +276,23 @@ lab.test('bin-local-basic', async function () {
     .entity('optent/planet')
     .load$({ id: planet0.id, exists$: true })
   //console.log('exists0',exists0)
-  expect(exists0).equal({ entity$: '-/optent/planet', id: planet0.id })
+  // exists0 is an Entity: compare its own properties, as @hapi/code did.
+  assert.deepEqual(
+    { ...exists0 },
+    { entity$: '-/optent/planet', id: planet0.id },
+  )
 
   let exists0n = await s0
     .entity('optent/planet')
     .load$({ id: planet0.id + '-NOT', exists$: true })
-  expect(exists0n).equal(null)
+  assert.equal(exists0n, null)
 
   let planet1 = await s0.entity('directive/planet').save$({
     directive$: { bin$: 'map' },
     map: Buffer.from([1, 2, 3]),
   })
 
-  expect(planet1).includes({
+  contains(planet1, {
     map: Buffer.from([1, 2, 3]),
   })
 
@@ -298,13 +300,13 @@ lab.test('bin-local-basic', async function () {
     id: planet1.id,
     bin$: 'map',
   })
-  expect(planet1r).includes({
+  contains(planet1r, {
     id: planet1.id,
     map: Buffer.from([1, 2, 3]),
   })
 })
 
-lab.test('bin-local-customid', async function () {
+test('bin-local-customid', async function () {
   let s0 = makeSeneca(
     deep(test_opts.options, {
       folder: '',
@@ -324,14 +326,23 @@ lab.test('bin-local-customid', async function () {
     map: Buffer.from([1, 2, 3]),
   })
 
-  expect(planet0.id).equals('planet0')
+  assert.equal(planet0.id, 'planet0')
 
   let planet0r = await s0.entity('optent/planet').load$(planet0.id)
-  expect(planet0r).includes({
+  contains(planet0r, {
     id: planet0.id,
     map: Buffer.from([1, 2, 3]),
   })
 })
+
+// The shared store tests run after the tests above, the order in which lab
+// ran them: lab ran the tests at the top level of a script before its
+// describe blocks.
+Shared.test.init(NodeTest, test_opts)
+Shared.test.keyvalue(NodeTest, test_opts)
+
+Shared.test.init(NodeTest, local_opts)
+Shared.test.keyvalue(NodeTest, local_opts)
 
 async function makeOptions() {
   if (LOCAL) {
@@ -346,4 +357,15 @@ function makeSeneca(s3opts) {
     .test()
     .use('@seneca/entity', { mem_store: false })
     .use(Plugin, s3opts)
+}
+
+// @hapi/code's include on an object: every key of the expected object is
+// present, with a deep strict equal value.
+function contains(actual, expected) {
+  assert.partialDeepStrictEqual(actual, expected)
+  for (const key of Object.keys(expected)) {
+    if (null != expected[key] && 'object' === typeof expected[key]) {
+      assert.deepEqual(actual[key], expected[key])
+    }
+  }
 }
