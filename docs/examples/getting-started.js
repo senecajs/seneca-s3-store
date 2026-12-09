@@ -10,7 +10,8 @@ async function main() {
     .use(S3Store, {
       s3: {
         region: 'eu-west-1',
-        endpoint: process.env.SENECA_TEST_S3_ENDPOINT || 'http://127.0.0.1:19100',
+        endpoint:
+          process.env.SENECA_TEST_S3_ENDPOINT || 'http://127.0.0.1:19100',
         forcePathStyle: true,
         credentials: { accessKeyId: 'test', secretAccessKey: 'test' },
       },
