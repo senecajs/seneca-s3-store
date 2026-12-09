@@ -11,7 +11,8 @@ async function main() {
     .use(S3Store, {
       s3: {
         region: 'eu-west-1',
-        endpoint: process.env.SENECA_TEST_S3_ENDPOINT || 'http://127.0.0.1:19100',
+        endpoint:
+          process.env.SENECA_TEST_S3_ENDPOINT || 'http://127.0.0.1:19100',
         forcePathStyle: true,
         credentials: { accessKeyId: 'test', secretAccessKey: 'test' },
       },
@@ -29,11 +30,14 @@ async function main() {
   const put = await fetch(up.url, { method: 'PUT', body: 'hello' })
   console.log('PUT status:', put.status)
 
-  const down = await seneca.post('cloud:aws,service:store,get:url,kind:download', {
-    bucket,
-    filepath: 'docs/hello.txt',
-    expire: 60,
-  })
+  const down = await seneca.post(
+    'cloud:aws,service:store,get:url,kind:download',
+    {
+      bucket,
+      filepath: 'docs/hello.txt',
+      expire: 60,
+    },
+  )
   const got = await fetch(down.url)
   console.log('GET status:', got.status, 'body:', await got.text())
 

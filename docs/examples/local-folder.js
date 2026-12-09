@@ -23,13 +23,19 @@ async function main() {
 
   await seneca.entity('foo').save$({ id$: 'foo0', x: 1 })
   await seneca.entity('log').save$({ id$: 'log0', lines: [{ a: 1 }, { a: 2 }] })
-  await seneca.entity('img').save$({ id$: 'img0', data: Buffer.from([1, 2, 3]) })
+  await seneca
+    .entity('img')
+    .save$({ id$: 'img0', data: Buffer.from([1, 2, 3]) })
 
   const files = Fs.readdirSync(folder, { recursive: true })
     .filter((f) => Fs.statSync(Path.join(folder, f)).isFile())
     .sort()
   for (const f of files) {
-    console.log(f, '=>', JSON.stringify(Fs.readFileSync(Path.join(folder, f), 'utf8')))
+    console.log(
+      f,
+      '=>',
+      JSON.stringify(Fs.readFileSync(Path.join(folder, f), 'utf8')),
+    )
   }
 
   console.log('log0:', (await seneca.entity('log').load$('log0')).lines)
