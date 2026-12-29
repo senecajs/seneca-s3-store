@@ -15,6 +15,8 @@ s3_store.defaults = ({ valid }) => ({
     prefix: valid.Empty('seneca/db01/'),
     suffix: valid.Empty('.json'),
     folder: valid.Any(),
+    // Shape 11 treats valid.Skip(Function) as optional Any.
+    generate_id: valid.Skip(valid.Func(Function)),
     s3: {},
     // keys are canon strings
     map: valid.Skip({}),

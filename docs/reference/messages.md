@@ -7,7 +7,7 @@ entity API.
 
 | Operation | Behaviour |
 | --------- | --------- |
-| `save$` | Writes the object (`PutObject`, or a file in local mode). Id from `id`, `id$` or the entity `generate_id` export. Replies with the saved entity. |
+| `save$` | Writes the object (`PutObject`, or a file in local mode). Uses `id`, then `id$`, then the [`generate_id` option](options.md) or the entity plugin's default generator. Replies with the saved entity. |
 | `load$` | Reads the object (`GetObject`). Replies `null` when the key does not exist. With `exists$: true`, uses `HeadObject` and replies `{ id }`. |
 | `list$` | Not implemented: always replies with an empty list. |
 | `remove$` | Deletes the object (`DeleteObject`). Missing keys are not an error. |
