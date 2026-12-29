@@ -10,6 +10,7 @@ Options are given to `seneca.use('@seneca/s3-store', options)` or as
 | `prefix` | string | `'seneca/db01/'` | Key prefix, followed by the entity canon (for example `-/-/foo`). Ignored when `folder` is set. |
 | `suffix` | string | `'.json'` | Key suffix for JSON and JSONL objects. Not used for binary objects. |
 | `folder` | any | unset | When set, replaces `prefix` plus canon: key is `<folder>/<id><suffix>`. With `''` the key is `<id><suffix>`. |
+| `generate_id` | function | `entity/generate_id` export | Called with the entity when neither `id` nor `id$` is supplied. Return the new id synchronously. |
 | `s3` | object | `{}` | Passed to the AWS SDK v3 `S3Client` constructor (`region`, `endpoint`, `credentials`, `forcePathStyle`, ...). The plugin adds `s3ForcePathStyle: true`, an AWS SDK v2 name that SDK v3 ignores; set `forcePathStyle` yourself for path style endpoints. |
 | `shared` | object | `{}` | Merged into every Put, Get, Head and Delete command. Set `Bucket` here. |
 | `map` | object | `{}` | Entity canons this store handles, as for any entity store (for example `{ 'foo': '*' }`). |
